@@ -1,0 +1,14 @@
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "title": "Pickup",
+  "type": "object",
+  "required": ["pickupId", "status", "address", "date", "window"],
+  "properties": {
+    "pickupId": { "type": "string", "pattern": "^PCK-[A-Z0-9]+$" },
+    "status": { "enum": ["SCHEDULED", "COLLECTED", "CANCELLED"] },
+    "address": { "type": "string" },
+    "date": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+    "window": { "type": "string", "pattern": "^[0-9]{2}:[0-9]{2}-[0-9]{2}:[0-9]{2}$" },
+    "parcels": { "type": "integer", "minimum": 1 }
+  }
+}

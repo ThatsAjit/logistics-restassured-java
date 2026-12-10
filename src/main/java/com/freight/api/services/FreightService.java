@@ -40,6 +40,18 @@ public class FreightService {
                 .put("/api/shipments/{tracking}/status", trackingNumber);
     }
 
+    public Response schedulePickup(Map<String, Object> pickup) {
+        return given().spec(client.spec()).body(pickup).post("/api/pickups");
+    }
+
+    public Response pickup(String pickupId) {
+        return given().spec(client.spec()).get("/api/pickups/{id}", pickupId);
+    }
+
+    public Response cancelPickup(String pickupId) {
+        return given().spec(client.spec()).delete("/api/pickups/{id}", pickupId);
+    }
+
     public Response events(String trackingNumber) {
         return given().spec(client.spec()).get("/api/shipments/{tracking}/events", trackingNumber);
     }

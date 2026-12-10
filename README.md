@@ -18,7 +18,7 @@ PicoContainer. Every scenario's HTTP transcript is attached to the Cucumber repo
 
 Matching UI frameworks for the logistics domain: `logistics-selenium-java` and `logistics-playwright-dotnet`.
 
-## Features and scenarios (11)
+## Features and scenarios (16)
 
 | Feature (tag) | Scenario |
 |---|---|
@@ -33,6 +33,11 @@ Matching UI frameworks for the logistics domain: `logistics-selenium-java` and `
 | shipments | A created shipment can be marked in transit and then delivered |
 | shipments | A shipment cannot be delivered before it is in transit |
 | shipments | Tracking events are listed in order |
+| pickups (`@pickups`) | Scheduling a pickup returns a pickup id and a SCHEDULED status |
+| pickups | A pickup in the past is rejected |
+| pickups | A scheduled pickup can be cancelled |
+| pickups | A collected pickup cannot be cancelled |
+| pickups | An unknown pickup returns 404 |
 
 Responses are also validated against JSON schemas in `src/test/resources/schemas`.
 
@@ -74,12 +79,12 @@ src/main/java/com/freight/api/
   services/FreightService.java    rates, shipments, status updates, events
 src/test/java/com/freight/api/bdd/
   hooks/Hooks.java                WireMock lifecycle, state reset, transcript attachment
-  steps/                          CommonSteps, FreightSteps
+  steps/                          CommonSteps, FreightSteps, PickupSteps
   support/ScenarioContext.java    per-scenario state (service, last response, remembered values)
   runners/TestRunner.java         Cucumber + TestNG runner
 src/test/resources/
-  features/                       rates, shipments
-  schemas/                        rate, shipment, error
-  wiremock/mappings/              the API stub (rates-shipments, shipment-lifecycle, unauthorized)
+  features/                       rates, shipments, pickups
+  schemas/                        rate, shipment, pickup, error
+  wiremock/mappings/              the API stub (rates-shipments, shipment-lifecycle, pickups, unauthorized)
   config.properties
 ```

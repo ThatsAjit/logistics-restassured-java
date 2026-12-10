@@ -1,0 +1,99 @@
+{
+  "mappings": [
+    {
+      "name": "schedule pickup",
+      "priority": 5,
+      "request": {
+        "method": "POST", "urlPath": "/api/pickups",
+        "bodyPatterns": [ { "matchesJsonPath": "$.address" }, { "matchesJsonPath": "$.window" }, { "matchesJsonPath": "$[?(@.date =~ /202[6-9]-[0-9]{2}-[0-9]{2}/)]" } ]
+      },
+      "response": {
+        "status": 201,
+        "headers": { "Content-Type": "application/json" },
+        "body": "{\"pickupId\":\"PCK-{{randomValue length=8 type='ALPHANUMERIC' uppercase=true}}\",\"status\":\"SCHEDULED\",\"address\":\"{{jsonPath request.body '$.address'}}\",\"date\":\"{{jsonPath request.body '$.date'}}\",\"window\":\"{{jsonPath request.body '$.window'}}\",\"parcels\":{{jsonPath request.body '$.parcels' default='1'}},\"carrier\":\"FreightCo\",\"bookedAt\":\"{{now}}\"}"
+      }
+    },
+    {
+      "name": "schedule pickup invalid",
+      "priority": 8,
+      "request": { "method": "POST", "urlPath": "/api/pickups" },
+      "response": {
+        "status": 400,
+        "headers": { "Content-Type": "application/json" },
+        "jsonBody": { "error": { "code": "VALIDATION_ERROR", "message": "address and window are required and date must be today or later", "fields": ["date"] } }
+      }
+    },
+    {
+      "name": "PCK-500 scheduled",
+      "scenarioName": "PCK-500",
+      "requiredScenarioState": "Started",
+      "request": { "method": "GET", "urlPath": "/api/pickups/PCK-500" },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/json" },
+        "jsonBody": { "pickupId": "PCK-500", "status": "SCHEDULED", "address": "4 Mill Lane, Pune", "date": "2026-12-18", "window": "13:00-16:00", "parcels": 2, "carrier": "FreightCo" }
+      }
+    },
+    {
+      "name": "cancel PCK-500",
+      "scenarioName": "PCK-500",
+      "requiredScenarioState": "Started",
+      "newScenarioState": "cancelled",
+      "request": { "method": "DELETE", "urlPath": "/api/pickups/PCK-500" },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/json" },
+        "body": "{\"pickupId\":\"PCK-500\",\"status\":\"CANCELLED\",\"cancelledAt\":\"{{now}}\"}"
+      }
+    },
+    {
+      "name": "PCK-500 cancelled",
+      "scenarioName": "PCK-500",
+      "requiredScenarioState": "cancelled",
+      "request": { "method": "GET", "urlPath": "/api/pickups/PCK-500" },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/json" },
+        "jsonBody": { "pickupId": "PCK-500", "status": "CANCELLED", "address": "4 Mill Lane, Pune", "date": "2026-12-18", "window": "13:00-16:00", "parcels": 2, "carrier": "FreightCo" }
+      }
+    },
+    {
+      "name": "PCK-501 collected",
+      "request": { "method": "GET", "urlPath": "/api/pickups/PCK-501" },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/json" },
+        "jsonBody": { "pickupId": "PCK-501", "status": "COLLECTED", "address": "9 Harbour Street, Chennai", "date": "2026-12-01", "window": "09:00-12:00", "parcels": 5, "carrier": "FreightCo" }
+      }
+    },
+    {
+      "name": "cancel PCK-501 refused",
+      "request": { "method": "DELETE", "urlPath": "/api/pickups/PCK-501" },
+      "response": {
+        "status": 409,
+        "headers": { "Content-Type": "application/json" },
+        "jsonBody": { "error": { "code": "PICKUP_ALREADY_COLLECTED", "message": "Pickup PCK-501 was collected on 2026-12-01 and cannot be cancelled" } }
+      }
+    },
+    {
+      "name": "unknown pickup",
+      "priority": 9,
+      "request": { "method": "GET", "urlPathPattern": "/api/pickups/[A-Z0-9-]+" },
+      "response": {
+        "status": 404,
+        "headers": { "Content-Type": "application/json" },
+        "body": "{\"error\":{\"code\":\"PICKUP_NOT_FOUND\",\"message\":\"Pickup {{request.pathSegments.[2]}} not found\"}}"
+      }
+    },
+    {
+      "name": "cancel unknown pickup",
+      "priority": 9,
+      "request": { "method": "DELETE", "urlPathPattern": "/api/pickups/[A-Z0-9-]+" },
+      "response": {
+        "status": 404,
+        "headers": { "Content-Type": "application/json" },
+        "body": "{\"error\":{\"code\":\"PICKUP_NOT_FOUND\",\"message\":\"Pickup {{request.pathSegments.[2]}} not found\"}}"
+      }
+    }
+  ]
+}
