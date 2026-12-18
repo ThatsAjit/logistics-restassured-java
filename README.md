@@ -18,7 +18,7 @@ PicoContainer. Every scenario's HTTP transcript is attached to the Cucumber repo
 
 Matching UI frameworks for the logistics domain: `logistics-selenium-java` and `logistics-playwright-dotnet`.
 
-## Features and scenarios (16)
+## Features and scenarios (23)
 
 | Feature (tag) | Scenario |
 |---|---|
@@ -38,6 +38,13 @@ Matching UI frameworks for the logistics domain: `logistics-selenium-java` and `
 | pickups | A scheduled pickup can be cancelled |
 | pickups | A collected pickup cannot be cancelled |
 | pickups | An unknown pickup returns 404 |
+| returns (`@returns`) | Requesting a return for a delivered shipment issues an RMA with a label |
+| returns | A return cannot be requested before the shipment is delivered |
+| returns | A return without a reason is rejected |
+| returns | A return is fetched by its RMA number |
+| returns | The warehouse receives a returned parcel only once |
+| returns | A return for an unknown shipment returns 404 |
+| returns | An unknown RMA number returns 404 |
 
 Responses are also validated against JSON schemas in `src/test/resources/schemas`.
 

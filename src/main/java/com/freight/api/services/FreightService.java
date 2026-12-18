@@ -52,6 +52,19 @@ public class FreightService {
         return given().spec(client.spec()).delete("/api/pickups/{id}", pickupId);
     }
 
+    /** POST /api/shipments/{tracking}/returns with a reason and an optional comment. */
+    public Response requestReturn(String trackingNumber, Map<String, Object> request) {
+        return given().spec(client.spec()).body(request).post("/api/shipments/{tracking}/returns", trackingNumber);
+    }
+
+    public Response returnByRma(String rmaNumber) {
+        return given().spec(client.spec()).get("/api/returns/{rma}", rmaNumber);
+    }
+
+    public Response receiveReturn(String rmaNumber) {
+        return given().spec(client.spec()).post("/api/returns/{rma}/receive", rmaNumber);
+    }
+
     public Response events(String trackingNumber) {
         return given().spec(client.spec()).get("/api/shipments/{tracking}/events", trackingNumber);
     }

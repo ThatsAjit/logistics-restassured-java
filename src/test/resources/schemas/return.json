@@ -1,0 +1,17 @@
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "title": "Return",
+  "type": "object",
+  "required": ["rmaNumber", "trackingNumber", "reason", "status", "labelUrl", "requestedOn", "dropOffBy"],
+  "properties": {
+    "rmaNumber": { "type": "string", "pattern": "^RMA-[0-9]+$" },
+    "trackingNumber": { "type": "string", "pattern": "^SHP-[A-Z0-9]+$" },
+    "reason": { "enum": ["DAMAGED", "WRONG_ITEM", "NOT_NEEDED", "OTHER"] },
+    "comment": { "type": "string" },
+    "status": { "enum": ["REQUESTED", "RECEIVED", "REFUNDED", "REJECTED"] },
+    "labelUrl": { "type": "string", "pattern": "^https://.+\\.pdf$" },
+    "requestedOn": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+    "dropOffBy": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+    "receivedAt": { "type": "string" }
+  }
+}

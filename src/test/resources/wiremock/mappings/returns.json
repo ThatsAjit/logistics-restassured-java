@@ -1,0 +1,102 @@
+{
+  "mappings": [
+    {
+      "name": "return for a shipment that is not delivered yet",
+      "priority": 4,
+      "request": { "method": "POST", "urlPath": "/api/shipments/SHP-1000/returns" },
+      "response": {
+        "status": 409,
+        "headers": { "Content-Type": "application/json" },
+        "jsonBody": { "error": { "code": "SHIPMENT_NOT_DELIVERED", "message": "Shipment SHP-1000 has not been delivered; only delivered shipments can be returned" } }
+      }
+    },
+    {
+      "name": "request return for the delivered SHP-2000",
+      "priority": 5,
+      "request": {
+        "method": "POST", "urlPath": "/api/shipments/SHP-2000/returns",
+        "bodyPatterns": [ { "matchesJsonPath": "$.reason" } ]
+      },
+      "response": {
+        "status": 201,
+        "headers": { "Content-Type": "application/json" },
+        "body": "{\"rmaNumber\":\"RMA-{{randomValue length=6 type='NUMERIC'}}\",\"trackingNumber\":\"{{request.pathSegments.[2]}}\",\"reason\":\"{{jsonPath request.body '$.reason'}}\",\"comment\":\"{{jsonPath request.body '$.comment' default=''}}\",\"status\":\"REQUESTED\",\"labelUrl\":\"https://labels.freightco.example/returns/{{request.pathSegments.[2]}}.pdf\",\"requestedOn\":\"{{now format='yyyy-MM-dd'}}\",\"dropOffBy\":\"{{now offset='14 days' format='yyyy-MM-dd'}}\"}"
+      }
+    },
+    {
+      "name": "request return without a reason",
+      "priority": 6,
+      "request": { "method": "POST", "urlPath": "/api/shipments/SHP-2000/returns" },
+      "response": {
+        "status": 400,
+        "headers": { "Content-Type": "application/json" },
+        "jsonBody": { "error": { "code": "VALIDATION_ERROR", "message": "reason is required", "fields": ["reason"] } }
+      }
+    },
+    {
+      "name": "return for an unknown shipment",
+      "priority": 9,
+      "request": { "method": "POST", "urlPathPattern": "/api/shipments/[A-Z0-9-]+/returns" },
+      "response": {
+        "status": 404,
+        "headers": { "Content-Type": "application/json" },
+        "body": "{\"error\":{\"code\":\"SHIPMENT_NOT_FOUND\",\"message\":\"Shipment {{request.pathSegments.[2]}} not found\"}}"
+      }
+    },
+    {
+      "name": "RMA-5000 requested",
+      "scenarioName": "RMA-5000",
+      "requiredScenarioState": "Started",
+      "request": { "method": "GET", "urlPath": "/api/returns/RMA-5000" },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/json" },
+        "jsonBody": { "rmaNumber": "RMA-5000", "trackingNumber": "SHP-2000", "reason": "WRONG_ITEM", "comment": "Received a blue one, ordered red", "status": "REQUESTED", "labelUrl": "https://labels.freightco.example/returns/SHP-2000.pdf", "requestedOn": "2026-12-10", "dropOffBy": "2026-12-24" }
+      }
+    },
+    {
+      "name": "receive RMA-5000 at the warehouse",
+      "scenarioName": "RMA-5000",
+      "requiredScenarioState": "Started",
+      "newScenarioState": "received",
+      "request": { "method": "POST", "urlPath": "/api/returns/RMA-5000/receive" },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/json" },
+        "body": "{\"rmaNumber\":\"RMA-5000\",\"trackingNumber\":\"SHP-2000\",\"reason\":\"WRONG_ITEM\",\"comment\":\"Received a blue one, ordered red\",\"status\":\"RECEIVED\",\"labelUrl\":\"https://labels.freightco.example/returns/SHP-2000.pdf\",\"requestedOn\":\"2026-12-10\",\"dropOffBy\":\"2026-12-24\",\"receivedAt\":\"{{now}}\"}"
+      }
+    },
+    {
+      "name": "RMA-5000 received",
+      "scenarioName": "RMA-5000",
+      "requiredScenarioState": "received",
+      "request": { "method": "GET", "urlPath": "/api/returns/RMA-5000" },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/json" },
+        "jsonBody": { "rmaNumber": "RMA-5000", "trackingNumber": "SHP-2000", "reason": "WRONG_ITEM", "comment": "Received a blue one, ordered red", "status": "RECEIVED", "labelUrl": "https://labels.freightco.example/returns/SHP-2000.pdf", "requestedOn": "2026-12-10", "dropOffBy": "2026-12-24", "receivedAt": "2026-12-17T10:00:00Z" }
+      }
+    },
+    {
+      "name": "receive RMA-5000 twice",
+      "scenarioName": "RMA-5000",
+      "requiredScenarioState": "received",
+      "request": { "method": "POST", "urlPath": "/api/returns/RMA-5000/receive" },
+      "response": {
+        "status": 409,
+        "headers": { "Content-Type": "application/json" },
+        "jsonBody": { "error": { "code": "RETURN_ALREADY_RECEIVED", "message": "Return RMA-5000 was already received at the warehouse" } }
+      }
+    },
+    {
+      "name": "unknown return",
+      "priority": 9,
+      "request": { "method": "GET", "urlPathPattern": "/api/returns/[A-Z0-9-]+" },
+      "response": {
+        "status": 404,
+        "headers": { "Content-Type": "application/json" },
+        "body": "{\"error\":{\"code\":\"RETURN_NOT_FOUND\",\"message\":\"Return {{request.pathSegments.[2]}} not found\"}}"
+      }
+    }
+  ]
+}
